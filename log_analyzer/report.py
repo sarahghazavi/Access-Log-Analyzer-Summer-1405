@@ -1,8 +1,12 @@
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 from log_analyzer.parser import parse_log_line
+
+
+TOP_ENDPOINTS_LIMIT = 10
 
 
 @dataclass(frozen=True, slots=True)
@@ -13,6 +17,8 @@ class BasicReport:
     unique_ips: int
     client_error_count: int
     server_error_count: int
+    top_endpoints: tuple[tuple[str, int], ...]
+    hourly_requests: tuple[int, ...]
 
     @property
     def total_error_count(self) -> int:
@@ -26,13 +32,28 @@ class BasicReport:
         return self.total_error_count / self.valid_requests * 100
 
 
+def select_top_endpoints(
+    endpoint_counts: Counter[str],
+    limit: int = TOP_ENDPOINTS_LIMIT,
+) -> tuple[tuple[str, int], ...]:
+    ordered_endpoints = sorted(
+        endpoint_counts.items(),
+        key=lambda item: (-item[1], item[0]),
+    )
+
+    return tuple(ordered_endpoints[:limit])
+
+
 def build_basic_report(lines: Iterable[str]) -> BasicReport:
     total_lines = 0
     valid_requests = 0
     invalid_lines = 0
     client_error_count = 0
     server_error_count = 0
+
     unique_ip_addresses: set[str] = set()
+    endpoint_counts: Counter[str] = Counter()
+    hourly_requests = [0] * 24
 
     for line in lines:
         total_lines += 1
@@ -44,6 +65,8 @@ def build_basic_report(lines: Iterable[str]) -> BasicReport:
 
         valid_requests += 1
         unique_ip_addresses.add(entry.ip)
+        endpoint_counts[entry.endpoint] += 1
+        hourly_requests[entry.timestamp.hour] += 1
 
         if 400 <= entry.status <= 499:
             client_error_count += 1
@@ -57,6 +80,8 @@ def build_basic_report(lines: Iterable[str]) -> BasicReport:
         unique_ips=len(unique_ip_addresses),
         client_error_count=client_error_count,
         server_error_count=server_error_count,
+        top_endpoints=select_top_endpoints(endpoint_counts),
+        hourly_requests=tuple(hourly_requests),
     )
 
 

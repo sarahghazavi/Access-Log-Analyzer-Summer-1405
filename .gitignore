@@ -21,3 +21,6 @@ sample-data/*
 
 # Keep directory in Git
 !sample-data/.gitkeep
+
+# Assignment files
+/*.pdf

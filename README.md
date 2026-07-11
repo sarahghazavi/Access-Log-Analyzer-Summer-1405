@@ -167,6 +167,23 @@ Endpoints are ordered by request count in descending order. Endpoint name is
 used as a secondary alphabetical sort key when counts are equal, making output
 and tests deterministic.
 
+## Problem encountered and solution
+
+While validating the parser against the supplied dataset, 4,956 out of 500,000
+lines did not match the expected Combined Log Format. Inspection showed that
+these records were intentionally malformed entries, for example:
+`garbage-144 <<< malformed line`.
+
+Allowing one malformed record to terminate the application would make the tool
+unreliable for real production logs. The parser was therefore designed to
+return `None` for invalid records instead of raising an exception. The reporting
+layer counts these lines separately and continues processing the rest of the
+file.
+
+A second concern was the size of the input file. Reading all records into a list
+would unnecessarily increase memory usage. The analyzer instead iterates over
+the file object directly and only retains aggregated counters in memory.
+
 ## Complexity
 
 For `n` log lines:

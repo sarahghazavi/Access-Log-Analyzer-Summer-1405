@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Virtual environment
+.venv/
+venv/
+
+# IDE / macOS
+.vscode/
+.idea/
+.DS_Store
+
+# Input logs and archives
+sample-data/*
+*.log
+*.log.gz
+*.zip
+
+# Keep directory in Git
+!sample-data/.gitkeep

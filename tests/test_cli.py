@@ -1,3 +1,5 @@
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -21,6 +23,21 @@ def make_log_line(
 
 
 class CommandLineTests(unittest.TestCase):
+    def test_bundled_quick_start_runs_as_a_module(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [sys.executable, "-m", "log_analyzer", "sample-data/access.log"],
+            cwd=root, text=True, capture_output=True, check=True,
+        )
+        self.assertIn("Total lines:       12", result.stdout)
+        self.assertIn("Valid requests:    10", result.stdout)
+        self.assertIn("Invalid lines:     2", result.stdout)
+        self.assertIn("Unique IPs:        4", result.stdout)
+        self.assertIn("4xx responses:     2", result.stdout)
+        self.assertIn("5xx responses:     1", result.stdout)
+        self.assertIn("Error rate:        30.00%", result.stdout)
+        self.assertEqual(result.stderr, "")
+
     def test_prints_report_for_valid_file(self) -> None:
         content = (
             make_log_line(

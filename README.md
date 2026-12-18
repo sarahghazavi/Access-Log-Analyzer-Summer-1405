@@ -48,8 +48,8 @@ separately in the final report.
 Clone the repository and enter its directory:
 
 ```bash
-git clone <repository-url>
-cd access-log-analyzer
+git clone https://github.com/sarahghazavi/Access-Log-Analyzer-Summer-1405.git
+cd Access-Log-Analyzer-Summer-1405
 ```
 
 Creating a virtual environment is optional because the project has no external
@@ -65,22 +65,27 @@ source .venv/bin/activate
 Run the program from the repository root:
 
 ```bash
-python -m log_analyzer path/to/access.log
+python3 -m log_analyzer path/to/access.log
 ```
 
 Example:
 
 ```bash
-python -m log_analyzer sample-data/access.log
+python3 -m log_analyzer sample-data/access.log
 ```
 
 Display command-line help:
 
 ```bash
-python -m log_analyzer --help
+python3 -m log_analyzer --help
 ```
 
 ## Example output
+
+The bundled `sample-data/access.log` is a small synthetic example using
+reserved documentation IP addresses. It includes 10 valid requests and two
+intentionally malformed lines, with no production traffic or personal data.
+Running the example above produces:
 
 ```text
 Access Log Report
@@ -89,31 +94,57 @@ Input file:        sample-data/access.log
 
 Summary
 -------
-Total lines:       500,000
-Valid requests:    495,044
-Invalid lines:     4,956
-Unique IPs:        4,001
-4xx responses:     26,637
-5xx responses:     24,438
-Total errors:      51,075
-Error rate:        10.32%
+Total lines:       12
+Valid requests:    10
+Invalid lines:     2
+Unique IPs:        4
+4xx responses:     2
+5xx responses:     1
+Total errors:      3
+Error rate:        30.00%
 
 Top endpoints
 -------------
- 1. /                                      146,302
- 2. /products                               87,685
- 3. /api/search                             48,842
-```
+ 1. /                                            4
+ 2. /missing                                     2
+ 3. /products                                    2
+ 4. /api/orders                                  1
+ 5. /health                                      1
 
-The complete output also contains all 24 hours and a proportional text
-histogram.
+Hourly request distribution
+---------------------------
+00:00           0
+01:00           0
+02:00           0
+03:00           0
+04:00           0
+05:00           0
+06:00           0
+07:00           0
+08:00           0
+09:00           3  ######################
+10:00           3  ######################
+11:00           4  ##############################
+12:00           0
+13:00           0
+14:00           0
+15:00           0
+16:00           0
+17:00           0
+18:00           0
+19:00           0
+20:00           0
+21:00           0
+22:00           0
+23:00           0
+```
 
 ## Running the tests
 
 From the repository root:
 
 ```bash
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 ## Design decisions
@@ -227,10 +258,14 @@ access-log-analyzer/
 │   ├── test_report.py
 │   └── test_scanner.py
 ├── sample-data/
-│   └── .gitkeep
+│   └── access.log
 ├── .gitignore
 └── README.md
 ```
 
-The actual log file and archive are intentionally excluded from Git because
-they are large input data files and may contain sensitive information.
+Only the small synthetic example is tracked. Other input logs and archives
+remain ignored. The 500,000-line development dataset described above is not
+included; the quick start uses the bundled example instead.
+
+GitHub Actions runs the unit tests and the documented example on Python 3.11
+and 3.12 for every push and pull request.
